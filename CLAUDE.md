@@ -82,7 +82,8 @@ Because the two share tables, a schema change in one can break the other. Check
 both before altering a table either uses. `sql/` holds migrations applied by
 hand.
 
-Realtime subscriptions cover `shows`, `reviews` and `nmf_weeks`. A table only
+Realtime subscriptions cover `shows`, `reviews`, `interview_cards` and
+`nmf_weeks`. A table only
 emits events if it is in the `supabase_realtime` publication — adding a handler
 for a table that isn't will silently never fire.
 
@@ -151,7 +152,7 @@ the exit path becomes downtime again.
   `npm install` in its build phase, so it isn't needed. Untracking it is
   `git rm -r --cached node_modules` plus a commit, but that is a large diff and
   should be its own piece of work.
-- **`tsx` is not a dependency.** The start command is `npx tsx src/index.ts`,
-  so every container start fetches tsx from the registry. A registry outage or
-  a breaking tsx release stops the bot from booting. Adding it to
-  `dependencies` would pin it.
+- **`tsx` is pinned to an exact version** in `dependencies`. Before that, every
+  container start fetched whatever tsx `npx` resolved from the registry, so a
+  registry outage or a breaking release could stop the bot booting. Bump it
+  deliberately, and smoke-test `npx tsx` loading `src/` before pushing.
